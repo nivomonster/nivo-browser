@@ -1,0 +1,12 @@
+/build/
+/deps/
+node_modules/
+/.vs/
+/.idea/
+.env
+.env.*
+*.pfx
+*.p12
+*.key
+*.pem
+!/source/update-key.pem

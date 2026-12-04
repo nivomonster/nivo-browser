@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src blob:; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Nivo</title>
+  <link rel="stylesheet" href="night.css">
+  <script defer src="destinations.cjs"></script>
+  <script defer src="languages.cjs"></script>
+  <script defer src="chrome.cjs"></script>
+</head>
+<body>
+  <div class="window-drag-strip" aria-hidden="true"></div>
+  <aside class="rail" aria-label="Browser controls">
+    <div class="caption">
+      <div class="window-controls" aria-label="Window controls">
+        <button class="traffic close" data-action="window:close" title="Close window" aria-label="Close window"></button>
+        <button class="traffic minimize" data-action="window:minimize" title="Minimize" aria-label="Minimize"></button>
+        <button class="traffic maximize" data-action="window:maximize" title="Maximize or restore" aria-label="Maximize or restore"></button>
+      </div>
+      <div class="caption-tools">
+        <button id="sidebar-toggle" type="button" class="icon sidebar-toggle" data-action="toggle-sidebar" data-icon="sidebar"
+                aria-controls="sidebar-panel" aria-expanded="true" aria-label="Hide sidebar" title="Hide sidebar (Ctrl+Shift+B)"></button>
+        <span class="caption-brand"><img src="logo.png" width="16" height="16" alt=""> Nivo</span>
+      </div>
+    </div>
+
+    <div id="sidebar-panel" class="sidebar-panel">
+      <div class="navigation" aria-label="Navigation controls">
+        <button id="back" class="icon" data-icon="back" data-action="back" title="Back (Alt+Left)" aria-label="Back"></button>
+        <button id="forward" class="icon" data-icon="forward" data-action="forward" title="Forward (Alt+Right)" aria-label="Forward"></button>
+        <button id="reload" class="icon" data-icon="reload" data-action="reload" title="Reload (Ctrl+R)" aria-label="Reload"></button>
+        <button class="icon right" data-icon="home" data-action="home" title="Home (Alt+Home)" aria-label="Home"></button>
+      </div>
+
+      <form id="address-form" class="address" role="search">
+        <span class="field-icon" data-icon="search" aria-hidden="true"></span>
+        <input id="address" aria-label="Enter an address or search the web" autocomplete="off" spellcheck="false"
+               maxlength="8192" placeholder="Search or enter an address">
+        <span id="connection-warning" class="connection-warning" title="This HTTP connection is not encrypted" hidden>Not secure</span>
+      </form>
+
+      <div class="divider" aria-hidden="true"></div>
+      <button class="new-tab" data-action="new-tab" title="New tab (Ctrl+T)"><span data-icon="plus" aria-hidden="true"></span>New tab</button>
+      <div id="tab-list" class="tabs" aria-label="Open tabs"></div>
+
+      <div class="rail-footer" aria-label="Browser tools">
+        <button id="shield" class="icon shield" data-icon="shield" data-menu="shield-menu" aria-haspopup="menu" aria-controls="shield-menu" aria-expanded="false"
+                title="Ad and tracker blocking" aria-label="Ad and tracker blocking"></button>
+        <button id="downloads-button" class="icon" data-icon="download" data-action="downloads" title="Downloads (Ctrl+J)" aria-label="Downloads"></button>
+        <button id="tab-stats" class="tab-stats" data-action="memory" aria-haspopup="dialog" aria-controls="memory-dialog"
+                title="Memory usage and tab status"></button>
+        <button id="main-menu-button" class="icon" data-icon="more" data-menu="main-menu" aria-haspopup="menu" aria-controls="main-menu" aria-expanded="false"
+                title="Nivo menu (Alt+F)" aria-label="Nivo menu"></button>
+        <div id="main-menu" class="rail-menu" role="menu" aria-label="Nivo menu" hidden>
+          <div class="menu-group" role="group" aria-labelledby="menu-tabs">
+            <div id="menu-tabs" class="menu-label">Tabs</div>
+            <button type="button" role="menuitem" tabindex="-1" data-action="new-tab"><span data-icon="tab"></span>New tab<kbd>Ctrl+T</kbd></button>
+            <button type="button" role="menuitem" tabindex="-1" id="menu-reopen" data-action="reopen-tab"><span data-icon="restore"></span>Reopen closed tab<kbd>Ctrl+Shift+T</kbd></button>
+          </div>
+          <div class="menu-group" role="group" aria-labelledby="menu-data">
+            <div id="menu-data" class="menu-label">Browser data</div>
+            <button type="button" role="menuitem" tabindex="-1" data-action="history"><span data-icon="history"></span>Imported history<kbd>Ctrl+H</kbd></button>
+            <button type="button" role="menuitem" tabindex="-1" data-action="downloads"><span data-icon="download"></span>Downloads<kbd>Ctrl+J</kbd></button>
+            <button type="button" role="menuitem" tabindex="-1" data-action="import-data"><span data-icon="import"></span>Import browser data</button>
+            <button type="button" role="menuitem" tabindex="-1" data-action="fill-login" data-saved-logins hidden><span data-icon="key"></span>Fill saved login</button>
+            <button type="button" role="menuitem" tabindex="-1" data-action="saved-logins" data-saved-logins hidden><span data-icon="lock"></span>Previously saved logins</button>
+          </div>
+          <div class="menu-group" role="group" aria-labelledby="menu-tools">
+            <div id="menu-tools" class="menu-label">Tools</div>
+            <button type="button" role="menuitem" tabindex="-1" data-action="settings"><span data-icon="settings"></span>Settings<kbd>Ctrl+,</kbd></button>
+            <button type="button" role="menuitem" tabindex="-1" data-action="memory" aria-haspopup="dialog"
+                    aria-controls="memory-dialog"><span data-icon="memory"></span>Memory usage</button>
+            <button type="button" role="menuitem" tabindex="-1" data-action="settings" data-value="about"><span data-icon="info"></span>About Nivo</button>
+          </div>
+        </div>
+        <div id="shield-menu" class="rail-menu" role="menu" aria-label="Nivo Shield" hidden>
+          <div class="menu-group" role="group" aria-labelledby="shield-menu-title">
+            <div id="shield-menu-title" class="menu-label">Nivo Shield</div>
+            <button type="button" id="shield-menu-toggle" role="menuitemcheckbox" tabindex="-1" aria-checked="false"
+                    data-action="toggle-blocking"><span data-icon="shield"></span>Block ads and trackers</button>
+            <p id="shield-count" class="menu-detail"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main id="surface" class="surface" aria-label="Page">
+    <section id="settings-page" class="settings-page" aria-labelledby="settings-title" hidden>
+      <div class="settings-shell">
+        <header class="settings-heading">
+          <h1 id="settings-title">Settings</h1>
+          <button type="button" id="close-settings" class="settings-back" data-action="close-settings"><span data-icon="back"></span>Back to browsing</button>
+        </header>
+        <nav class="settings-nav" aria-label="Settings categories">
+          <button type="button" data-action="settings-section" data-value="appearance"><span data-icon="appearance"></span>Appearance</button>
+          <button type="button" data-action="settings-section" data-value="privacy"><span data-icon="shield"></span>Privacy &amp; search</button>
+          <button type="button" data-action="settings-section" data-value="languages"><span data-icon="globe"></span>Languages</button>
+          <button type="button" data-action="settings-section" data-value="sites"><span data-icon="settings"></span>Site settings</button>
+          <button type="button" data-action="settings-section" data-value="data"><span data-icon="folder"></span>Browser data</button>
+          <button type="button" data-action="settings-section" data-value="about"><span data-icon="info"></span>About Nivo</button>
+        </nav>
+        <div class="settings-main">
+          <section data-settings-panel="appearance" aria-labelledby="settings-appearance">
+            <h2 id="settings-appearance">Appearance</h2>
+            <div class="settings-card">
+              <div class="setting-row">
+                <div><h3 id="glass-label">Translucent frame</h3><p id="glass-detail">Use Windows acrylic on the browser frame.</p></div>
+                <button type="button" class="setting-switch" id="setting-glass" role="switch" aria-checked="false" aria-labelledby="glass-label"
+                        aria-describedby="glass-detail" data-action="toggle-glass"></button>
+              </div>
+              <div class="setting-row">
+                <div><h3 id="theme-tint-label">Browser tint</h3></div>
+                <select id="theme-tint" class="setting-select" aria-labelledby="theme-tint-label">
+                  <option value="original">Original gray</option>
+                  <option value="lavender">Lavender</option>
+                  <option value="blue">Slate blue</option>
+                  <option value="rose">Dusty pink</option>
+                  <option value="sage">Sage green</option>
+                  <option value="amber">Warm amber</option>
+                </select>
+              </div>
+              <div class="setting-row">
+                <div><h3 id="ui-font-label">Browser font</h3><p id="ui-font-detail">Choose a font for the Nivo interface.</p></div>
+                <select id="ui-font" class="setting-select" aria-labelledby="ui-font-label" aria-describedby="ui-font-detail">
+                  <option value="system">Segoe UI (Windows)</option>
+                  <option value="cabin-sketch">Cabin Sketch</option>
+                  <option value="brooke-dots">Delius</option>
+                  <option value="imaginary-friend">Covered By Your Grace</option>
+                </select>
+              </div>
+              <div class="setting-row">
+                <div><h3>Animated background</h3><p>Behind the browser interface. GIF, MP4 or WebM, up to 24 MiB.</p></div>
+                <div class="wallpaper-actions">
+                  <button type="button" data-action="choose-wallpaper"><span data-icon="folder" aria-hidden="true"></span>Choose file</button>
+                  <button type="button" data-action="remove-wallpaper" id="remove-wallpaper" hidden>Remove</button>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div><h3 id="sidebar-label">Show sidebar</h3><p id="sidebar-detail">Keep open tabs and browser controls in view.</p></div>
+                <button type="button" class="setting-switch" id="setting-sidebar" role="switch" aria-checked="true" aria-labelledby="sidebar-label"
+                        aria-describedby="sidebar-detail" data-action="toggle-sidebar"></button>
+              </div>
+            </div>
+          </section>
+          <section data-settings-panel="privacy" aria-labelledby="settings-privacy" hidden>
+            <h2 id="settings-privacy">Privacy &amp; search</h2>
+            <div class="settings-card">
+              <div class="setting-row">
+                <div><h3 id="blocking-label">Block ads and trackers</h3><p id="blocking-detail">Use Nivo Shield to block ads and known tracking requests.</p></div>
+                <button type="button" class="setting-switch" id="setting-blocking" role="switch" aria-checked="false" aria-labelledby="blocking-label"
+                        aria-describedby="blocking-detail" data-action="toggle-blocking"></button>
+              </div>
+              <div class="setting-row">
+                <div><h3 id="answers-label">AI answers in Search</h3><p id="answers-detail">Show an answer above Nivo Search results when available.</p></div>
+                <button type="button" class="setting-switch" id="setting-answers" role="switch" aria-checked="false" aria-labelledby="answers-label"
+                        aria-describedby="answers-detail" data-action="toggle-answers"></button>
+              </div>
+            </div>
+          </section>
+          <section data-settings-panel="languages" aria-labelledby="settings-languages" hidden>
+            <h2 id="settings-languages">Languages</h2>
+            <div class="settings-card">
+              <div class="setting-row">
+                <div><h3 id="ui-language-label">Interface language</h3><p id="ui-language-detail">Changes the language of Nivo’s main menus and settings.</p></div>
+                <select id="ui-language" class="setting-select" aria-labelledby="ui-language-label" aria-describedby="ui-language-detail"></select>
+              </div>
+              <div class="setting-row">
+                <div><h3 id="website-language-label">Website language</h3><p id="website-language-detail">Preferred language sent to sites. Sites choose which translations to offer.</p></div>
+                <select id="website-language" class="setting-select" aria-labelledby="website-language-label" aria-describedby="website-language-detail"></select>
+              </div>
+            </div>
+          </section>
+          <section data-settings-panel="sites" aria-labelledby="settings-sites" hidden>
+            <h2 id="settings-sites">Site settings</h2>
+            <div class="settings-card">
+              <div class="setting-row">
+                <div><h3 id="website-zoom-label">Page zoom</h3><p id="website-zoom-detail">Default zoom for the websites you open.</p></div>
+                <select id="website-zoom" class="setting-select" aria-labelledby="website-zoom-label" aria-describedby="website-zoom-detail"></select>
+              </div>
+              <div class="setting-row">
+                <div><h3 id="site-popups-label">Allow site pop-ups</h3><p id="site-popups-detail">Let websites open pop-up windows. Other window restrictions still apply.</p></div>
+                <button type="button" id="site-popups" class="setting-switch" role="switch" aria-checked="false" aria-labelledby="site-popups-label" aria-describedby="site-popups-detail" data-action="site-popups"></button>
+              </div>
+            </div>
+          </section>
+          <section data-settings-panel="data" aria-labelledby="settings-data" hidden>
+            <h2 id="settings-data">Browser data</h2>
+            <div class="settings-card">
+              <button type="button" class="setting-row setting-link" data-action="import-data">
+                <span data-icon="import"></span><span><strong>Import browser data</strong><small>Bring bookmarks and history from a browser profile on this PC.</small></span><span data-icon="chevron"></span>
+              </button>
+              <button type="button" class="setting-row setting-link" data-action="history">
+                <span data-icon="history"></span><span><strong>Imported history</strong><small>Browse pages brought in from another browser.</small></span><span data-icon="chevron"></span>
+              </button>
+              <button type="button" class="setting-row setting-link" data-action="downloads">
+                <span data-icon="download"></span><span><strong>Downloads</strong><small>Review and manage files downloaded with Nivo.</small></span><span data-icon="chevron"></span>
+              </button>
+            </div>
+          </section>
+          <section data-settings-panel="about" aria-labelledby="settings-about" hidden>
+            <h2 id="settings-about">About Nivo</h2>
+            <div class="settings-card">
+              <div class="setting-row settings-brand">
+                <img src="logo.png" width="42" height="42" alt="">
+                <div><h3>Nivo Browser</h3><p id="settings-version"></p></div>
+              </div>
+              <div class="setting-row"><div><h3>Web engine</h3><p id="settings-engine"></p></div></div>
+              <div class="setting-row"><div><h3>Nivo Shield</h3><p>Powered by Ghostery Adblocker, EasyList and EasyPrivacy.</p></div></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+    <section id="start" class="start" aria-label="New tab page">
+      <div class="start-content">
+        <h1>Nivo</h1>
+        <form id="search-form" class="start-search" role="search">
+          <span class="field-icon" data-icon="search" aria-hidden="true"></span>
+          <input id="search" aria-label="Search the web or enter an address" autocomplete="off" spellcheck="false"
+                 maxlength="8192" placeholder="Search the web or enter an address">
+          <button class="search-go" type="submit" data-icon="arrow" title="Go" aria-label="Go"></button>
+        </form>
+        <div id="import-hint" class="import-hint" hidden>
+          <button type="button" data-action="import-data">Import browser data</button>
+          <button type="button" data-action="skip-import" title="Hide import prompt" aria-label="Hide import prompt" data-icon="cross"></button>
+        </div>
+      </div>
+    </section>
+    <section id="status" class="page-status" hidden aria-live="polite">
+      <h2 id="status-title"></h2>
+      <p id="status-detail" hidden></p>
+      <button id="retry" class="retry" data-action="reload" hidden>Try again</button>
+    </section>
+    <section id="results-page" class="results-page" aria-label="Nivo Search" hidden>
+      <div class="results-inner">
+        <div class="search-brand"><img src="logo.png" width="29" height="29" alt=""><h2>Nivo Search</h2></div>
+        <form id="results-form" class="start-search" role="search">
+          <span class="field-icon" data-icon="search" aria-hidden="true"></span>
+          <input id="query" aria-label="Search with Nivo" autocomplete="off" spellcheck="false" maxlength="260" placeholder="Search with Nivo">
+          <button class="search-go" type="submit" data-icon="arrow" title="Search" aria-label="Search"></button>
+        </form>
+        <section id="ai-answer" class="ai-answer" aria-labelledby="ai-heading" hidden>
+          <div class="ai-heading">
+            <span class="ai-icon" data-icon="sparkles" aria-hidden="true"></span>
+            <h3 id="ai-heading">AI answer</h3>
+            <span id="ai-progress" hidden>AI refining</span>
+          </div>
+          <p id="ai-text" aria-live="polite"></p>
+          <nav id="ai-sources" class="ai-sources" aria-label="Answer sources" hidden></nav>
+        </section>
+        <div id="direct-site" hidden></div>
+        <div id="search-notice" class="search-notice" hidden>
+          <p id="results-status" role="status"></p>
+          <div id="search-actions" class="search-actions" hidden>
+            <button id="retry-search" class="search-retry" data-action="retry-search" type="button">Try again</button>
+            <a id="backup-search" class="backup-search">Search with Google <span data-icon="arrow" aria-hidden="true"></span></a>
+          </div>
+        </div>
+        <div id="result-groups" class="result-groups"></div>
+      </div>
+    </section>
+  </main>
+  <dialog id="memory-dialog" class="memory-dialog" aria-labelledby="memory-title">
+    <div class="memory-content">
+      <header class="memory-heading">
+        <span class="memory-icon" data-icon="memory" aria-hidden="true"></span>
+        <h2 id="memory-title">Memory usage</h2>
+        <button id="memory-close" type="button" class="icon" data-icon="cross" data-action="close-memory"
+                title="Close" aria-label="Close memory usage" autofocus></button>
+      </header>
+      <div class="memory-reading" role="status" aria-atomic="true">
+        <span id="memory-kind">Measuring RAM…</span>
+        <div id="memory-amount" hidden><strong id="memory-value"></strong> <span>MiB</span></div>
+      </div>
+      <dl class="memory-tabs" aria-label="Background tabs">
+        <div><dt>Sleeping</dt><dd id="memory-sleeping">0</dd></div>
+        <div><dt>Playing</dt><dd id="memory-playing">0</dd></div>
+        <div><dt>Unloaded</dt><dd id="memory-unloaded">0</dd></div>
+      </dl>
+      <p class="memory-note">Nivo keeps the most recent quiet tab and leaves playing media active.</p>
+    </div>
+  </dialog>
+</body>
+</html>

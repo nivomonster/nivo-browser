@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <link rel="stylesheet" href="tools.css">
+  <script defer src="tools-ui.cjs"></script>
+  <title>Nivo Tools</title>
+</head>
+<body>
+  <header class="title-strip"><img src="logo.png" width="22" height="22" alt=""> Nivo</header>
+  <nav class="tools-nav" aria-label="Browser tools">
+    <button type="button" data-panel="downloads">Downloads</button>
+    <button type="button" data-panel="history">History</button>
+    <button type="button" data-panel="import">Import data</button>
+    <button type="button" data-panel="logins" hidden>Saved logins</button>
+  </nav>
+  <main id="tool-content" class="tool-content">
+    <p id="tool-message" class="notice" role="status" hidden></p>
+    <section id="downloads" aria-labelledby="download-title" hidden>
+      <header class="section-heading">
+        <div><h1 id="download-title">Downloads</h1><p id="download-summary"></p></div>
+        <button type="button" id="open-folder" class="button">Open folder</button>
+      </header>
+      <div id="download-list" class="card-list"></div>
+      <p id="download-empty" class="empty">Files you save in Nivo will appear here.</p>
+    </section>
+    <section id="history" aria-labelledby="history-title" hidden>
+      <header class="section-heading"><div><h1 id="history-title">Imported history</h1><p id="history-count"></p></div></header>
+      <input id="find-history" type="search" placeholder="Find a page" aria-label="Find a page in imported history" spellcheck="false">
+      <div id="history-list" class="card-list" aria-label="Matching pages"></div>
+      <button type="button" id="more-history" class="button more" hidden>Show more</button>
+    </section>
+    <section id="import" aria-labelledby="import-title" hidden>
+      <header class="section-heading">
+        <div><h1 id="import-title">Import browser data</h1><p>Choose a browser profile on this PC.</p></div>
+      </header>
+      <div class="card import-card">
+        <form id="import-profile-form" class="profile-form">
+          <label for="profile-source">Browser and profile</label>
+          <select id="profile-source" required></select>
+          <fieldset id="profile-types"><legend>Data to import</legend>
+            <label><input id="profile-bookmarks" type="checkbox"> Bookmarks</label>
+            <label><input id="profile-history" type="checkbox"> Browsing history</label>
+          </fieldset>
+          <div class="button-row">
+            <button id="profile-import" type="submit" class="button primary" disabled>Import</button>
+            <button id="refresh-profiles" type="button" class="button">Refresh profiles</button>
+          </div>
+        </form>
+        <p id="profile-status" class="muted" role="status"></p>
+        <p id="profile-result" class="notice" role="status" hidden></p>
+        <p class="muted">Direct transfer covers bookmarks and browsing history. Saved passwords and signed-in sessions are unavailable here.</p>
+      </div>
+    </section>
+    <section id="logins" aria-labelledby="logins-title" hidden>
+      <header class="section-heading"><div><h1 id="logins-title">Previously saved logins</h1></div></header>
+      <div class="card import-card">
+        <div class="card-heading"><h2>Saved logins</h2><span id="vault-indicator" class="chip" hidden></span></div>
+        <p id="vault-unavailable" hidden>Windows encryption is unavailable for this profile.</p>
+        <form id="unlock-logins" hidden>
+          <label for="logins-passphrase">Vault passphrase</label>
+          <div class="input-group"><input id="logins-passphrase" type="password" autocomplete="off" maxlength="512" required>
+            <button type="submit" class="button primary">Unlock</button></div>
+        </form>
+        <div id="vault-open" hidden>
+          <div class="button-row">
+            <button type="button" id="lock-vault" class="button">Lock vault</button>
+          </div>
+          <label class="account-label" for="find-login">Manage saved logins</label>
+          <input id="find-login" type="search" placeholder="Find a site or account" spellcheck="false">
+          <div id="managed-accounts" class="card-list"></div>
+          <button type="button" id="more-logins" class="button more" hidden>Show more</button>
+        </div>
+      </div>
+    </section>
+    <section id="fill" aria-labelledby="fill-title" hidden>
+      <header class="section-heading"><div><h1 id="fill-title">Fill saved login</h1><p id="fill-origin"></p></div></header>
+      <div class="card import-card">
+        <p id="fill-status"></p>
+        <form id="unlock-fill" hidden>
+          <label for="fill-passphrase">Vault passphrase</label>
+          <div class="input-group"><input id="fill-passphrase" type="password" autocomplete="off" maxlength="512" required>
+            <button type="submit" class="button primary">Unlock</button></div>
+        </form>
+        <div id="fill-accounts" class="card-list"></div>
+        <button type="button" id="fill-manage" class="button">Open saved logins</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

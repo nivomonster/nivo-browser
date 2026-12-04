@@ -1,0 +1,28 @@
+name: Windows build
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24.22.3'
+      - name: Prepare dependencies
+        run: ./PrepareBuild.ps1
+      - name: Test source
+        run: node --test qa-unit.cjs
+      - name: Build installer
+        run: ./Build.ps1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: nivo-windows-x64
+          path: build/Nivo-*-Setup.exe
+          if-no-files-found: error

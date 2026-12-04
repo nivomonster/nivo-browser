@@ -1,0 +1,84 @@
+:root {
+  color-scheme: dark;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: #191d2b;
+  color: #edf0fd;
+  --muted: #b7c0dc;
+  --line: #4e5874;
+  --card: #252b3e;
+  --accent: #c6cefa;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { display: flex; flex-direction: column; height: 100vh; margin: 0; overflow: hidden; }
+button, input, select { font: inherit; }
+button { -webkit-app-region: no-drag; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:disabled { opacity: .45; cursor: default; }
+.title-strip { flex: none; height: 46px; display: flex; align-items: center; gap: 9px; padding: 0 20px; font-size: 13px; font-weight: 650; -webkit-app-region: drag; }
+.title-strip img { border-radius: 6px; }
+.tools-nav { flex: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0 20px 11px; border-bottom: 1px solid #a7b2e22d; }
+.tools-nav button { border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; padding: 7px 11px; font-size: 12px; font-weight: 610; }
+.tools-nav button[aria-current="page"], .tools-nav button:hover { background: #343c57; color: #f0f2ff; border-color: #606b8a; }
+.tool-content { flex: 1; overflow-y: auto; padding: 20px; background: radial-gradient(ellipse at 100% 0, #303751 0, #1e2335 44%, #1a1e2d 80%); scrollbar-width: thin; }
+.section-heading { display: flex; align-items: start; justify-content: space-between; gap: 12px; margin-bottom: 19px; }
+.section-heading p { margin: 6px 0 0; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+h1 { margin: 0; font-size: 26px; font-weight: 660; letter-spacing: -.045em; }
+h2 { margin: 0; font-size: 16px; font-weight: 650; }
+.card-list { display: grid; gap: 8px; }
+.card { background: var(--card); border: 1px solid #7885b038; border-radius: 12px; }
+.download-card { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; padding: 12px; }
+.file-mark { display: grid; place-items: center; width: 34px; height: 35px; border-radius: 8px; background: #414a6d; color: #e0e6fd; font-size: 11px; font-weight: 680; }
+.download-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 10px; }
+.download-name { font-size: 14px; font-weight: 640; overflow-wrap: anywhere; }
+.download-state, .chip { color: #d8e0fe; border-radius: 5px; background: #414b6d; font-size: 10px; padding: 2px 6px; white-space: nowrap; }
+.download-details { margin: 4px 0 6px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+progress { display: block; appearance: none; width: 100%; height: 6px; margin: 8px 0; border: 0; border-radius: 4px; background: #404b69; }
+progress::-webkit-progress-bar { border-radius: 4px; background: #404b69; }
+progress::-webkit-progress-value { border-radius: 4px; background: linear-gradient(90deg, #8f9de8, #c4d1fc); }
+.button-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+.button { min-height: 31px; padding: 6px 10px; color: #eaf0ff; border: 1px solid #626d91; border-radius: 7px; background: #38415f; font-size: 12px; font-weight: 615; cursor: pointer; white-space: nowrap; }
+.button:not(:disabled):hover { background: #465277; }
+.button.primary { background: #c4cdf6; color: #1d263d; border-color: #c4cdf6; }
+.button.primary:not(:disabled):hover { background: #dce3fd; }
+.mini { padding: 4px 8px; min-height: 26px; }
+.empty { color: var(--muted); margin: 22px 0 0; padding: 22px 15px; border-radius: 11px; border: 1px dashed var(--line); text-align: center; font-size: 13px; }
+.notice { color: #e8edff; background: #333d5b; margin: 0 0 14px; border: 1px solid #6676a3; border-radius: 9px; padding: 9px 12px; font-size: 13px; }
+.notice.error { color: #ffd9e1; background: #462e42; border-color: #9e546f; }
+.import-card { padding: 15px; margin-bottom: 12px; }
+.import-card p { margin: 7px 0 11px; color: var(--muted); font-size: 13px; line-height: 1.4; }
+.import-card .muted { font-size: 12px; margin: 12px 0 0; }
+.card-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+form { display: grid; gap: 7px; margin-top: 10px; justify-items: start; }
+label { color: #d8dff8; font-size: 12px; font-weight: 610; }
+.profile-form { gap: 10px; margin: 0; }
+.profile-form select { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #343c57; color: #eef0ff; font-size: 13px; }
+.profile-form fieldset { display: flex; flex-wrap: wrap; gap: 10px 18px; width: 100%; margin: 4px 0 7px; padding: 10px; border: 1px solid #65739762; border-radius: 8px; }
+.profile-form legend { padding: 0 4px; color: var(--muted); font-size: 12px; }
+.profile-form fieldset label { display: flex; align-items: center; gap: 6px; }
+.profile-form input { accent-color: var(--accent); }
+.profile-form fieldset:disabled { opacity: .65; }
+#profile-result { margin: 10px 0 0; color: #e8edff; }
+#profile-result.error { color: #ffd9e1; }
+input[type="password"], input[type="search"] { width: 100%; padding: 8px 10px; color: #eff2ff; background: #1e2436; border: 1px solid var(--line); border-radius: 7px; font-size: 13px; }
+input::placeholder { color: #acb4d3; }
+input[type="search"] { margin-bottom: 10px; }
+form input { max-width: 410px; }
+.input-group { width: 100%; max-width: 410px; display: flex; gap: 8px; }
+.input-group input { min-width: 0; }
+.account-label { display: block; margin: 14px 0 5px; }
+.account, .saved-bookmark { display: flex; align-items: center; justify-content: space-between; gap: 9px; padding: 8px 10px; width: 100%; border: 1px solid #7988b644; border-radius: 8px; background: #30374e; }
+.account-text { display: grid; min-width: 0; gap: 2px; text-align: left; }
+.account-text strong { color: #f1f3ff; font-size: 13px; font-weight: 630; overflow-wrap: anywhere; }
+.account-text span { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+.saved-bookmark { cursor: pointer; }
+.saved-bookmark:hover { background: #3a4462; }
+.saved-bookmark::after { content: '→'; color: var(--accent); }
+.more, #fill-manage { margin-top: 9px; }
+
+@media (max-width: 500px) {
+  .tool-content { padding: 15px; }
+  .section-heading { gap: 8px; }
+  .tools-nav { padding-inline: 15px; }
+}

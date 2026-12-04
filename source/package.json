@@ -1,0 +1,11 @@
+{
+  "name": "nivo-browser",
+  "productName": "Nivo",
+  "version": "2.10.4",
+  "displayVersion": "1.0.0b",
+  "private": true,
+  "main": "main.cjs",
+  "dependencies": {
+    "@ghostery/adblocker": "2.20.3"
+  }
+}

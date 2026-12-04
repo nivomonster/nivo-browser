@@ -1,0 +1,36 @@
+Nivo Browser for Windows | 2.9.6
+
+Electron 45.5.0 and its bundled Chromium/Blink runtime
+Distributed with LICENSE and LICENSES.chromium.html.
+Runtime source and release: https://github.com/electron/electron/releases/tag/v45.5.0
+
+Ghostery Adblocker, version 2.20.3 (MPL-2.0)
+See the packages in resources\app\node_modules for their individual licenses.
+Source: https://github.com/ghostery/adblocker
+
+The EasyList authors (https://easylist.to/)
+Network rules compiled from EasyList and EasyPrivacy, copies in the Filter Lists directory.
+Upstream source: https://github.com/easylist/easylist
+The filter data is distributed under CC BY-SA 3.0 or later.
+License: https://creativecommons.org/licenses/by-sa/3.0/
+Nivo Shield's YouTube Music filtering uses player and feed advertising fields documented by uBlock Origin's filter maintainers.
+Reference: https://github.com/uBlockOrigin/uAssetsCDN/blob/main/filters/filters.txt
+
+Nivo Search displays links, listing prices and excerpts from Exa's public search service and the public Marginalia Search and Wikimedia APIs.
+Exa: https://exa.ai/mcp
+Marginalia Search: https://marginalia-search.com/
+Wikipedia contributors and content licensing: https://en.wikipedia.org/wiki/Wikipedia:Copyrights
+The YouTube shortcut uses the site's official favicon: https://www.youtube.com/favicon.ico
+
+Nivo AI answers use Qwen3-0.6B (Apache 2.0), as quantized to Q3_K_S GGUF by bartowski.
+Model: https://huggingface.co/Qwen/Qwen3-0.6B
+Quantized weights: https://huggingface.co/bartowski/Qwen_Qwen3-0.6B-GGUF
+The local Windows CPU runtime is llama.cpp build b12359 (MIT).
+Runtime source: https://github.com/ggml-org/llama.cpp/releases/tag/b12359
+Notices for Qwen, llama.cpp and LLVM OpenMP are included under resources\ai.
+
+Cabin Sketch is distributed under the SIL Open Font License 1.1.
+Its copyright notice and license are included under resources\app.
+Upstream Cabin Sketch: https://github.com/google/fonts/tree/main/ofl/cabinsketch
+
+Delius and Covered By Your Grace are distributed under the SIL Open Font License 1.1. See their individual license files under resources/app.
