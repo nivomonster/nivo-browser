@@ -629,7 +629,8 @@ async function enforceMemoryBudget() {
   if (!quiet?.frozen || Date.now() - quiet.parkedAt < 4500) return;
   const lowSystemRam = () => os.freemem() < Math.min(768 * MiB, os.totalmem() * 0.08);
   const now = Date.now();
-  if (!lowSystemRam() && (quiet.trimmed !== undefined || now < quiet.memoryCheckAfter)) return;
+  const cold = now - quiet.parkedAt >= 45000;
+  if (!lowSystemRam() && (now < quiet.memoryCheckAfter || (quiet.trimmed !== undefined && !cold))) return;
   const parkedAt = quiet.parkedAt;
   const stillAsleep = () => isResident(quiet) && quiet !== binding && quiet.frozen &&
     quiet.parkedAt === parkedAt && !hasMedia(quiet) && !hasOpenPopup(quiet);
@@ -649,7 +650,14 @@ async function enforceMemoryBudget() {
       const sample = pids.length ? await probeMemory(['--trim', ...pids]) : null;
       if (stillAsleep()) quiet.trimmed = sample?.trimmed || 0;
     }
-    if (stillAsleep() && Date.now() - parkedAt >= 45000 && lowSystemRam()) { forget(quiet); publish(); }
+    if (!stillAsleep()) return;
+    if (cold && (lowSystemRam() || (quiet.trimmed !== undefined && ram >= 720 * MiB))) {
+      // Reclaim a quiet tab only after measuring the app again after a previous trim.
+      forget(quiet);
+      publish();
+    } else if (quiet.trimmed !== undefined) {
+      quiet.memoryCheckAfter = Math.max(parkedAt + 45000, Date.now() + 16000);
+    }
   } finally { checkingMemory = false; }
 }
 
