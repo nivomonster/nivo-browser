@@ -57,7 +57,7 @@ internal static class SetupWindow
     }
 
     internal static Window Create(string version, Func<List<BrowserProfiles.Profile>> scan,
-        Func<IProgress<int>, Task<bool>> install, Action<string> launch)
+        Func<IProgress<int>, bool, Task<bool>> install, Action<string> launch, bool websiteInstaller)
     {
         var assembly = typeof(SetupWindow).Assembly;
         Window window;
@@ -90,6 +90,12 @@ internal static class SetupWindow
         var progressPercent = (TextBlock)window.FindName("ProgressPercent");
         var progress = (ProgressBar)window.FindName("InstallProgress");
         var ready = (Border)window.FindName("ReadyPanel");
+        var installReport = (CheckBox)window.FindName("InstallReport");
+        if (websiteInstaller)
+        {
+            installReport.Visibility = Visibility.Visible;
+            window.Height += 36;
+        }
         ((TextBlock)window.FindName("BuildVersion")).Text = "v" + version;
 
         bool installing = false;
@@ -179,7 +185,7 @@ internal static class SetupWindow
             IProgress<int> updates = new Progress<int>(value => { if (installing) setProgress(value); });
             try
             {
-                bool registered = await install(updates);
+                bool registered = await install(updates, websiteInstaller && installReport.IsChecked == true);
                 installed = true;
                 setProgress(100);
                 ready.Visibility = Visibility.Visible;

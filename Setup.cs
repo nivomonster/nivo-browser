@@ -17,6 +17,11 @@ internal static class Setup
 {
     private const string Version = SetupBuildVersion.Value;
     private const string Marker = ".nivo-install";
+#if WEBSITE_INSTALLER
+    private const bool WebsiteInstaller = true;
+#else
+    private const bool WebsiteInstaller = false;
+#endif
     private const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\NivoBrowser";
     private static readonly string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     private static readonly string Installation = Path.Combine(Local, "Programs", "NivoBrowser");
@@ -82,7 +87,7 @@ internal static class Setup
             try
             {
                 var ui = new System.Windows.Application();
-                var window = SetupWindow.Create(SetupBuildVersion.Display, BrowserProfiles.Scan, Install, Launch);
+                var window = SetupWindow.Create(SetupBuildVersion.Display, BrowserProfiles.Scan, Install, Launch, WebsiteInstaller);
                 ui.Run(window);
             }
             catch (Exception error)
@@ -135,15 +140,37 @@ internal static class Setup
         return true;
     }
 
-    private static async Task<bool> Install(IProgress<int> progress)
+    private static async Task<bool> Install(IProgress<int> progress, bool sendCount)
     {
+        bool firstInstall = !InstalledByNivo(Installation);
         await Task.Run(() => InstallInto(Installation, progress.Report));
-        try { RegisterBrowser(); return true; }
+        try { RegisterBrowser(); }
         catch (COMException) { return false; }
         catch (UnauthorizedAccessException) { return false; }
         catch (System.Security.SecurityException) { return false; }
         catch (IOException) { return false; }
+#if WEBSITE_INSTALLER
+        if (sendCount && firstInstall) await Task.Run((Action)ReportInstall);
+#endif
+        return true;
     }
+
+#if WEBSITE_INSTALLER
+    private static void ReportInstall()
+    {
+        try
+        {
+            var request = (System.Net.HttpWebRequest)System.Net.WebRequest.Create("https://nivo.monster/install-report");
+            request.Method = "POST";
+            request.ContentLength = 0;
+            request.AllowAutoRedirect = false;
+            request.Timeout = 2500;
+            request.Headers["X-Nivo-Installer"] = Version;
+            using (request.GetResponse()) { }
+        }
+        catch (System.Net.WebException) { }
+    }
+#endif
 
     private static void Launch(string arguments)
     {

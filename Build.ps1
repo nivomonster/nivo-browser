@@ -1,4 +1,4 @@
-param([switch] $QA)
+param([switch] $QA, [switch] $WebsiteInstaller)
 
 $ErrorActionPreference = 'Stop'
 $source = Join-Path $PSScriptRoot 'source'
@@ -19,7 +19,7 @@ $normalIcon = Join-Path $brand 'Nivo.ico'
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $manifest = Join-Path $brand 'Nivo.manifest'
 $archive = Join-Path $build "Nivo-$releaseName-Portable.zip"
-$installer = Join-Path $build "Nivo-$releaseName-Setup.exe"
+$installer = Join-Path $build $(if ($WebsiteInstaller) { "Nivo-$releaseName-Website-Setup.exe" } else { "Nivo-$releaseName-Setup.exe" })
 $remove = Join-Path $build 'Uninstall-Nivo.exe'
 
 New-Item -ItemType Directory -Path $program, $app, $ai, (Join-Path $program 'locales') -Force | Out-Null
@@ -120,7 +120,8 @@ $uiReferences = @("/reference:$framework\WPF\WindowsBase.dll", "/reference:$fram
     "/reference:$framework\WPF\PresentationFramework.dll", "/reference:$framework\System.Xaml.dll")
 $setupWindow = Join-Path $PSScriptRoot 'SetupWindow.cs'
 $setupMarkup = Join-Path $PSScriptRoot 'SetupWindow.xaml'
-& $compiler @common @uiReferences "/out:$installer" "/resource:$archive,nivo.payload.zip" "/resource:$remove,nivo.uninstall.exe" `
+$installerDefines = @(if ($WebsiteInstaller) { '/define:WEBSITE_INSTALLER' })
+& $compiler @common @uiReferences @installerDefines "/out:$installer" "/resource:$archive,nivo.payload.zip" "/resource:$remove,nivo.uninstall.exe" `
     "/resource:$setupMarkup,nivo.setup-window.xaml" $setupSource $setupVersionSource $setupWindow $profileSource
 if ($LASTEXITCODE -ne 0) { throw 'Unable to compile Nivo Setup.' }
 Get-Item -LiteralPath $archive,$installer | Select-Object Name,Length
