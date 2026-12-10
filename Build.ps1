@@ -8,7 +8,7 @@ $displayVersion = if ($metadata.displayVersion) { $metadata.displayVersion } els
 if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'The Nivo release version must contain three numeric components.' }
 $releaseName = $version -replace '\.0$', ''
 $dependencies = Join-Path $PSScriptRoot 'deps'
-$runtime = Join-Path $dependencies 'electron-45.5.0'
+$runtime = Join-Path $dependencies 'electron-45.7.0'
 $brand = Join-Path $PSScriptRoot 'assets'
 $build = Join-Path $PSScriptRoot 'build'
 $program = Join-Path $build $(if ($QA) { 'qa' } else { 'release' })

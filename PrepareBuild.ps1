@@ -10,8 +10,8 @@ function Get-PinnedFile($Url, $File, $Sha256) {
     if ((Get-FileHash -LiteralPath $File).Hash -ne $Sha256) { throw "Checksum mismatch for $File" }
 }
 
-Get-PinnedFile 'https://github.com/electron/electron/releases/download/v45.5.0/electron-v45.5.0-win32-x64.zip' 'deps/electron-v45.5.0-win32-x64.zip' '20155c8b8aa5b1f575f3757bdf21490e0bac2f19a65a26ce9ba99bcf9f2c69bd'
-Expand-Archive -LiteralPath deps/electron-v45.5.0-win32-x64.zip -DestinationPath deps/electron-45.5.0 -Force
+Get-PinnedFile 'https://github.com/electron/electron/releases/download/v45.7.0/electron-v45.7.0-win32-x64.zip' 'deps/electron-v45.7.0-win32-x64.zip' '911cf1d9f6f0af55971f53a3e316b5c22706eaba6c54095f976446932c3cfd82'
+Expand-Archive -LiteralPath deps/electron-v45.7.0-win32-x64.zip -DestinationPath deps/electron-45.7.0 -Force
 Get-PinnedFile 'https://github.com/electron/rcedit/releases/download/v2.0.0/rcedit-x64.exe' 'deps/rcedit-x64.exe' '3E7801DB1A5EDBEC91B49A24A094AAD776CB4515488EA5A4CA2289C400EADE2A'
 Get-PinnedFile 'https://github.com/ggml-org/llama.cpp/releases/download/b12359/llama-b12359-bin-win-cpu-x64.zip' 'deps/llama.zip' '837c1655e87df3b66989f4be33a792a1399c785bf259038dc75c900096683e69'
 Expand-Archive -LiteralPath deps/llama.zip -DestinationPath deps/llama -Force

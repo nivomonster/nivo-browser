@@ -536,6 +536,18 @@ function park(page) {
   page.memoryCheckAfter = 0;
   capturePosition(page);
   scheduleSleep(page);
+  if (hasMedia(page) && isMusicPage(page.contents.getURL()) && !page.musicTrimmed) {
+    const parkedAt = page.parkedAt;
+    setTimeout(() => {
+      if (!isResident(page) || page === binding || page.parkedAt !== parkedAt ||
+          page.musicTrimmed || !hasMedia(page) || hasOpenPopup(page) ||
+          !isMusicPage(page.contents.getURL())) return;
+      const pids = exclusiveRendererPids(page);
+      if (!pids.length) return;
+      page.musicTrimmed = true;
+      void probeMemory(['--trim', ...pids]);
+    }, 12000).unref();
+  }
 }
 
 function scheduleSleep(page) {

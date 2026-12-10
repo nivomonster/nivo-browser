@@ -1,8 +1,8 @@
 Nivo Browser for Windows | 2.9.6
 
-Electron 45.5.0 and its bundled Chromium/Blink runtime
+Electron 45.7.0 and its bundled Chromium/Blink runtime
 Distributed with LICENSE and LICENSES.chromium.html.
-Runtime source and release: https://github.com/electron/electron/releases/tag/v45.5.0
+Runtime source and release: https://github.com/electron/electron/releases/tag/v45.7.0
 
 Ghostery Adblocker, version 2.20.3 (MPL-2.0)
 See the packages in resources\app\node_modules for their individual licenses.
