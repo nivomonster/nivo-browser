@@ -257,11 +257,34 @@
   };
   const webLocales = Object.keys(webLabels);
   const zoomLevels = [75, 80, 90, 100, 110, 125, 150, 175, 200];
-  const dictionaries = Object.fromEntries(Object.entries(translations).map(([locale, values]) =>
-    [locale, Object.fromEntries(values.split('|').map((value, index) => [keys[index], value]))]));
+  let dictionaryLocale;
+  let dictionary;
+  let translatedKeys;
+
+  function hasTranslation(source) {
+    if (!translatedKeys) {
+      translatedKeys = new Set();
+      for (const values of Object.values(translations)) {
+        values.split('|').forEach((value, index) => {
+          if (value && value !== keys[index]) translatedKeys.add(keys[index]);
+        });
+      }
+    }
+    return translatedKeys.has(source);
+  }
+
+  function text(locale, source) {
+    if (!Object.hasOwn(translations, locale)) return source;
+    if (locale !== dictionaryLocale) {
+      dictionary = new Map(translations[locale].split('|').map((value, index) => [keys[index], value]));
+      dictionaryLocale = locale;
+    }
+    return dictionary.get(source) || source;
+  }
+
   const api = {
     uiLocales, webLocales, webLabels, zoomLevels,
-    text: (locale, source) => dictionaries[locale]?.[source] || source,
+    text, hasTranslation,
     acceptLanguages(locale) {
       return [...new Set([locale, new Intl.Locale(locale).language, 'en-US', 'en'])].join(',');
     }

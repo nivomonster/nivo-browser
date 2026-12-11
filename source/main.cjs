@@ -7,17 +7,10 @@ const os = require('node:os');
 const { execFile } = require('node:child_process');
 const { uiFonts, wallpaperTypes, normalizeTint, tabLimit, webUrl, addressFromInput, searchAddress, searchQuery, cleanTitle, mergeImported,
   makeTab, current, pushVisit, readState } = require('./state.cjs');
-const { siteShortcut, localResults, webResults, supplementalResults, mergeResults, groupResults } = require('./search.cjs');
-const { popularSites } = require('./destinations.cjs');
-const { quickAnswer, supportedAnswer, isGeneralQuestion, mayAnswerWithoutSources, relevantEvidence } = require('./quick-answer.cjs');
-const { localAnswer } = require('./instant-answer.cjs');
-const { isPriceQuery } = require('./price-answer.cjs');
-const { createAnswerEngine, evidenceFor } = require('./local-answer.cjs');
+const { createAnswerEngine } = require('./local-answer.cjs');
 const { createViewport } = require('./viewport.cjs');
 const { profileStore, createVault } = require('./private-store.cjs');
 const { createDownloads } = require('./downloads.cjs');
-const { createTools } = require('./browser-tools.cjs');
-const { createProfileTransfer, setupChoice } = require('./migration.cjs');
 const { scheme, browserUi, configureUi, protectUi, isUi, allowedNavigation, publicToLocal,
   configurePermissions, navigationError, cleanTrackingUrl, literalPrivateHost } = require('./security.cjs');
 
@@ -81,6 +74,7 @@ let webSession;
 let binding;
 let engine;
 let requestFactory;
+let pendingFilters;
 let filterFailed = false;
 let blocked = 0;
 let scheduledSave;
@@ -197,6 +191,12 @@ function cancelSearch() {
 }
 
 async function showSearch(query, display, recheck) {
+  const { siteShortcut, localResults, webResults, supplementalResults, mergeResults, groupResults } = require('./search.cjs');
+  const { popularSites } = require('./destinations.cjs');
+  const { quickAnswer, supportedAnswer, isGeneralQuestion, mayAnswerWithoutSources, relevantEvidence } = require('./quick-answer.cjs');
+  const { localAnswer } = require('./instant-answer.cjs');
+  const { isPriceQuery } = require('./price-answer.cjs');
+  const { evidenceFor } = require('./local-answer.cjs');
   const shortcut = siteShortcut(query);
   const popular = shortcut ? [] : popularSites(query);
   const local = localResults(query, state);
@@ -292,19 +292,37 @@ function applyWebsiteLanguage() {
   if (webSession) webSession.setUserAgent(webSession.getUserAgent(), acceptLanguages(state.websiteLanguage));
 }
 
+function loadFilters() {
+  pendingFilters ??= fs.promises.readFile(path.join(__dirname, 'filters.bin')).then((bytes) => {
+    const { FiltersEngine, Request } = require('@ghostery/adblocker');
+    engine = FiltersEngine.deserialize(bytes);
+    requestFactory = Request;
+  }).catch((error) => {
+    filterFailed = true;
+    console.error('Could not load the bundled network filters:', error.message);
+    publish();
+  });
+  return pendingFilters;
+}
+
+function matchRequest(details, source, callback) {
+  let cancel = false;
+  try {
+    if (state.blockAds && engine) {
+      cancel = engine.match(requestFactory.fromRawDetails({
+        requestId: String(details.id), url: details.url, type: details.resourceType || 'other', sourceUrl: source
+      })).match;
+      if (cancel) blocked++;
+    }
+  } catch { /* A malformed filter request must not interrupt browsing. */ }
+  callback({ cancel });
+}
+
 function configureSession() {
   if (webSession) return;
   webSession = session.fromPartition('persist:nivo-content');
   applyWebsiteLanguage();
   webSession.registerPreloadScript({ type: 'frame', filePath: path.join(__dirname, 'login-preload.cjs'), matches: ['https://*/*'] });
-  try {
-    const { FiltersEngine, Request } = require('@ghostery/adblocker');
-    engine = FiltersEngine.deserialize(fs.readFileSync(path.join(__dirname, 'filters.bin')));
-    requestFactory = Request;
-  } catch (error) {
-    filterFailed = true;
-    console.error('Could not load the bundled network filters:', error.message);
-  }
 
   configurePermissions(webSession, () => chromeOverlayOpen() ? null : binding, async (origin, purpose) => {
     if (!window || window.isDestroyed()) return false;
@@ -333,17 +351,18 @@ function configureSession() {
         callback({ cancel: true });
         return;
       }
-      if (!engine) { callback({ cancel: false }); return; }
-      const result = engine.match(requestFactory.fromRawDetails({
-        requestId: String(details.id), url: details.url, type: details.resourceType || 'other', sourceUrl: source
-      }));
-      if (result.match) blocked++;
-      callback({ cancel: result.match });
+      // Let the first document connect while the lists load. Its subresources wait for the blocker.
+      if (!engine && !filterFailed) {
+        loadFilters().then(() => matchRequest(details, source, callback));
+        return;
+      }
+      matchRequest(details, source, callback);
     } catch {
       callback({ cancel: false });
     }
   });
   webSession.on('will-download', downloads.accept);
+  if (state.blockAds) loadFilters();
 }
 
 function isMusicPage(address) {
@@ -690,7 +709,7 @@ function commit(newBinding, target, sameDocument = false) {
   }
   if (sameDocument) newBinding.entry.title = cleanTitle(newBinding.contents.getTitle(), url);
   laterSave();
-  publish();
+  return true;
 }
 
 function listenPage(currentBinding) {
@@ -724,7 +743,7 @@ function listenPage(currentBinding) {
     if (binding === currentBinding) {
       revealPage(currentBinding);
       setPhase('page');
-    }
+    } else publish();
   });
   for (const [event, loading] of [['did-start-loading', true], ['did-stop-loading', false]]) {
     contents.on(event, () => {
@@ -735,7 +754,7 @@ function listenPage(currentBinding) {
     });
   }
   contents.on('did-navigate-in-page', (_event, url, mainFrame) => {
-    if (mainFrame) commit(currentBinding, url, true);
+    if (mainFrame && commit(currentBinding, url, true)) publish();
   });
   contents.on('page-title-updated', (_event, title) => {
     if (!isResident(currentBinding) || currentBinding.initial) return;
@@ -1058,7 +1077,7 @@ function onShortcut(event, input) {
   let action;
   if (input.control && !input.alt) {
     action = { l: focusAddress, t: input.shift ? undoClose : () => { addTab(); focusAddress(); },
-      w: closeTabSet, r: reloadOrStop, j: showDownloads, h: () => tools.show('history').catch(() => {}),
+      w: closeTabSet, r: reloadOrStop, j: showDownloads, h: () => getTools().show('history').catch(() => {}),
       ',': () => showSettings(),
       b: input.shift ? toggleSidebar : undefined,
       tab: () => {
@@ -1082,7 +1101,7 @@ function toggleProtection() {
 }
 
 function showDownloads() {
-  tools.show('downloads').catch(() => {});
+  getTools().show('downloads').catch(() => {});
 }
 
 function saveImported(records) {
@@ -1269,10 +1288,10 @@ function handleAction(action, value) {
     case 'retry-search': if (searchQuery(current(selectedTab()).url)) displaySelected(true); break;
     case 'toggle-blocking': if (!filterFailed) toggleProtection(); break;
     case 'downloads': showDownloads(); break;
-    case 'history': tools.show('history').catch(() => {}); break;
-    case 'import-data': tools.show('import').catch(() => {}); break;
-    case 'fill-login': if (vault.status().exists) tools.show('fill').catch(() => {}); break;
-    case 'saved-logins': if (vault.status().exists) tools.show('logins').catch(() => {}); break;
+    case 'history': getTools().show('history').catch(() => {}); break;
+    case 'import-data': getTools().show('import').catch(() => {}); break;
+    case 'fill-login': if (vault.status().exists) getTools().show('fill').catch(() => {}); break;
+    case 'saved-logins': if (vault.status().exists) getTools().show('logins').catch(() => {}); break;
     case 'skip-import': state.importHint = false; publish(); laterSave(); break;
     case 'memory': showMemory(); break;
     case 'close-memory': closeMemory(); break;
@@ -1322,7 +1341,7 @@ async function createWindow() {
     viewport.close();
     clearInterval(budgetTimer);
     cancelSearch();
-    tools.close();
+    tools?.close();
     vault.lock();
     persist();
     displayCounter++;
@@ -1333,17 +1352,37 @@ async function createWindow() {
   await window.loadURL(browserUi);
   uiReady = true;
   window.show();
-  const requestedImport = setupChoice(process.argv);
-  if (requestedImport) tools.setupImport(requestedImport, true).catch(() => {});
-  else if (process.argv.includes('--import')) tools.show('import').catch(() => {});
+  openRequestedImport(process.argv, true);
   await displaySelected();
   budgetTimer = setInterval(enforceMemoryBudget, 3600);
   if (test) {
     await require('./qa.cjs').run({ data, window, state, current, selectedTab, navigate, addTab, selectTab, closeTabSet,
-      undoClose, stepHistory, toggleProtection, persist, storage, vault, downloads, tools,
+      undoClose, stepHistory, toggleProtection, persist, storage, vault, downloads, get tools() { return getTools(); },
       lookup: (id) => resident.get(id), quiet: quietBackground, search: () => queryState,
       live: () => binding, phase: () => phase, status: () => statusTitle, metrics: appProcesses, quit: () => app.quit() });
   }
+}
+
+function downloadFolder() { return test ? path.join(test, 'Downloads') : app.getPath('downloads'); }
+
+function getTools() {
+  if (tools) return tools;
+  const { createTools } = require('./browser-tools.cjs');
+  const { createProfileTransfer } = require('./migration.cjs');
+  const profiles = createProfileTransfer(path.join(path.dirname(process.execPath), 'NivoProfiles.exe'), test ? () => {
+    try { return JSON.parse(fs.readFileSync(path.join(test, 'qa-profiles.json'), 'utf8')); }
+    catch { return []; }
+  } : null);
+  tools = createTools({ parent: () => window, page: () => binding, icon: appIcon, session: chromeSession,
+    downloads, folder: downloadFolder(), vault, history: () => state.importedHistory,
+    profiles, saveImported, navigate, testing: Boolean(test) });
+  return tools;
+}
+
+function openRequestedImport(args, starting) {
+  const choice = args.includes('--import-profile') ? require('./migration.cjs').setupChoice(args) : null;
+  if (choice) getTools().setupImport(choice, starting).catch(() => {});
+  else if (args.includes('--import')) getTools().show('import').catch(() => {});
 }
 
 async function start() {
@@ -1353,19 +1392,11 @@ async function start() {
   state = readState(storage.read());
   viewport = createViewport(state.sidebarCollapsed, refreshViewport);
   vault = createVault(data, safeStorage, () => tools?.publish());
-  const folder = test ? path.join(test, 'Downloads') : app.getPath('downloads');
-  downloads = createDownloads({ folder, activePage: () => binding, reveal: (file) => shell.showItemInFolder(file), changed: () => {
+  downloads = createDownloads({ folder: downloadFolder(), activePage: () => binding, reveal: (file) => shell.showItemInFolder(file), changed: () => {
     const active = downloads.active();
     if (active !== activeDownloads) { activeDownloads = active; scheduleIdleRelease(); publish(); }
     tools?.downloadsChanged();
   } });
-  const profiles = createProfileTransfer(path.join(path.dirname(process.execPath), 'NivoProfiles.exe'), test ? () => {
-    try { return JSON.parse(fs.readFileSync(path.join(test, 'qa-profiles.json'), 'utf8')); }
-    catch { return []; }
-  } : null);
-  tools = createTools({ parent: () => window, page: () => binding, icon: appIcon, session: chromeSession,
-    downloads, folder, vault, history: () => state.importedHistory,
-    profiles, saveImported, navigate, testing: Boolean(test) });
   powerMonitor.on('lock-screen', vault.lock);
   powerMonitor.on('suspend', vault.lock);
   if (!storage.writable) dialog.showErrorBox('Nivo session protection', 'Windows could not unlock the saved browsing session. The existing session file will be kept.');
@@ -1391,9 +1422,7 @@ if (!app.requestSingleInstanceLock()) {
     window.focus();
     const url = launchAddress(argumentsList);
     if (url) addTab(url);
-    const requestedImport = setupChoice(argumentsList);
-    if (requestedImport) tools.setupImport(requestedImport, false).catch(() => {});
-    else if (argumentsList.includes('--import')) tools.show('import').catch(() => {});
+    openRequestedImport(argumentsList, false);
   });
   app.whenReady().then(start).catch((error) => {
     if (test) fs.writeFileSync(path.join(test, 'startup-error.txt'), String(error.stack || error));

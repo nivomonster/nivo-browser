@@ -87,7 +87,7 @@ function translateUi(locale) {
   for (const [element, attribute, original] of languageAttributes) {
     const names = original.match(/^(.*?)( \(.*\))?$/u);
     const value = tr(names[1]) + (names[2] || '');
-    if (languages.uiLocales.some(lang => languages.text(lang, names[1]) !== names[1])) element.setAttribute(attribute, value);
+    if (languages.hasTranslation(names[1])) element.setAttribute(attribute, value);
   }
   lastTabs = undefined;
   sidebarCollapsed = undefined;
@@ -100,8 +100,11 @@ function languageName(locale) {
   const name = new Intl.DisplayNames(locale, { type: 'language' }).of(locale);
   return name === locale ? languages.webLabels[locale] || new Intl.DisplayNames('en', { type: 'language' }).of(locale) : name;
 }
-for (const locale of languages.uiLocales) addOption('ui-language', locale, languageName(locale));
-for (const locale of languages.webLocales) addOption('website-language', locale, languageName(locale));
+function populateLanguageOptions() {
+  if (byId('ui-language').options.length) return;
+  for (const locale of languages.uiLocales) addOption('ui-language', locale, languageName(locale));
+  for (const locale of languages.webLocales) addOption('website-language', locale, languageName(locale));
+}
 for (const zoom of languages.zoomLevels) addOption('website-zoom', zoom, zoom + '%');
 for (const id of ['ui-font', 'theme-tint', 'ui-language', 'website-language', 'website-zoom']) {
   byId(id).addEventListener('change', (event) => act(id, id === 'website-zoom' ? Number(event.target.value) : event.target.value));
@@ -214,8 +217,11 @@ function renderSettings(state) {
     }
   }
   if (!settingsSection) return;
-  byId('ui-language').value = state.uiLanguage;
-  byId('website-language').value = state.websiteLanguage;
+  if (settingsSection === 'languages') {
+    populateLanguageOptions();
+    byId('ui-language').value = state.uiLanguage;
+    byId('website-language').value = state.websiteLanguage;
+  }
   byId('website-zoom').value = String(state.websiteZoom);
   settingSwitch('site-popups', state.sitePopups);
   settingSwitch('setting-glass', state.glass, state.glassAvailable);
