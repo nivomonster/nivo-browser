@@ -106,6 +106,7 @@ using System.Reflection;
 
 [assembly: AssemblyVersion("$version.0")]
 [assembly: AssemblyFileVersion("$version.0")]
+[assembly: AssemblyInformationalVersion("$displayVersion")]
 
 internal static class SetupBuildVersion
 {

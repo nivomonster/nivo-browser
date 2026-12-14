@@ -98,6 +98,7 @@ let sentPosition;
 let closing = false;
 let releaseTimer;
 let idleReleasePending = false;
+let minimizedTrimTimer;
 
 function selectedTab() { return state.tabs.find((tab) => tab.id === state.active); }
 
@@ -641,6 +642,14 @@ function appProcesses() {
   const processes = app.getAppMetrics();
   const pid = answers.pid();
   return pid ? [...processes, { pid, type: 'AI' }] : processes;
+}
+
+function trimMinimizedMemory() {
+  minimizedTrimTimer = undefined;
+  if (closing || !window || window.isDestroyed() || !window.isMinimized() ||
+      searchRun || activeDownloads || [...resident.values()].some(page => page.loading || hasMedia(page))) return;
+  const pids = app.getAppMetrics().map(({ pid }) => String(pid));
+  if (pids.length) void probeMemory(['--trim', ...pids]);
 }
 
 function exclusiveRendererPids(page) {
@@ -1325,10 +1334,13 @@ async function createWindow() {
   window.on('leave-full-screen', fitPage);
   window.on('minimize', () => {
     publish();
+    clearTimeout(minimizedTrimTimer);
+    minimizedTrimTimer = setTimeout(trimMinimizedMemory, 15000).unref();
     clearInterval(opacityTimer);
     if (!fadeOnRestore && window.getOpacity() < 1) window.setOpacity(1);
   });
   window.on('restore', () => {
+    clearTimeout(minimizedTrimTimer);
     publish();
     if (!fadeOnRestore) return;
     fadeOnRestore = false;
@@ -1336,6 +1348,7 @@ async function createWindow() {
   });
   window.on('close', () => {
     closing = true;
+    clearTimeout(minimizedTrimTimer);
     clearTimeout(releaseTimer);
     clearInterval(opacityTimer);
     viewport.close();

@@ -304,7 +304,7 @@ internal static class Setup
         using (RegistryKey key = Registry.CurrentUser.CreateSubKey(UninstallKey))
         {
             key.SetValue("DisplayName", "Nivo Browser");
-            key.SetValue("DisplayVersion", Version);
+            key.SetValue("DisplayVersion", SetupBuildVersion.Display);
             key.SetValue("Publisher", "Nivo");
             key.SetValue("InstallLocation", Installation);
             key.SetValue("DisplayIcon", icon);
